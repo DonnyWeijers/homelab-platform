@@ -1,0 +1,17 @@
+# Shared look for every diagram. Import with `...@_style`; render with `d2 <name>.d2 <name>.svg`.
+vars: {
+  d2-config: {
+    layout-engine: tala
+    theme: 0
+    dark-theme: 200
+    pad: 24
+  }
+}
+classes: {
+  spof: {style: {stroke: "#D92D20"; stroke-width: 3}}
+  ext: {style: {stroke-dash: 3}}
+  planned: {style: {stroke-dash: 5; opacity: 0.55}}
+  store: {shape: cylinder}
+  opt: {style: {stroke-dash: 4}}
+  good: {style: {stroke: "#067647"; stroke-width: 3}}
+}

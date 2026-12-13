@@ -1,0 +1,28 @@
+...@_style
+direction: right
+
+isp: Fiber ISP
+
+home: Home {
+  router: MikroTik router\nfirewall, VLANs, DHCP
+  server: Server\nDebian, Docker,\nabout 30 stacks
+  pi: Raspberry Pi\nsecond restic target
+  wifi: Switch and Wi-Fi AP\n3 SSIDs
+  router -- server
+  router -- pi
+  router -- wifi
+}
+
+outside: Outside the house {
+  b2: Backblaze B2 {class: [store; ext]}
+  hc: healthchecks.io {class: ext}
+  ts: Tailscale\nremote access {class: ext}
+  le: Let's Encrypt\nDNS-01 {class: ext}
+}
+
+isp -- home.router
+home.server -> home.pi: restic
+home.server -> outside.b2: restic
+home.server -> outside.hc: heartbeats
+home.server -- outside.ts
+home.server -> outside.le: certificates {class: opt}

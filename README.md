@@ -16,32 +16,7 @@ configuration (compose files, proxy and identity config, network policy) stays p
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph Internet
-    ISP[Fiber ISP]
-    B2[(Backblaze B2<br/>restic)]
-    HC[healthchecks.io]
-    TS[Tailscale<br/>coordination]
-    LE[Let's Encrypt<br/>DNS-01]
-  end
-  subgraph Home
-    RT[MikroTik router<br/>firewall, VLANs, DHCP]
-    SRV[Server<br/>Debian, Docker<br/>~30 stacks]
-    PI[Raspberry Pi<br/>second restic target]
-    SW[Switch + Wi-Fi AP<br/>3 SSIDs]
-  end
-  ISP --- RT
-  RT --- SRV
-  RT --- PI
-  RT --- SW
-  SRV -- restic --> B2
-  SRV -- restic SFTP --> PI
-  SRV -- pings --> HC
-  RT -- heartbeat --> HC
-  SRV --- TS
-  SRV -. certificates .-> LE
-```
+![Architecture](diagrams/architecture.svg)
 
 ### Server
 
@@ -75,23 +50,7 @@ inbound traffic.
 
 ### How a request travels
 
-```mermaid
-sequenceDiagram
-  participant B as Browser / app
-  participant D as AdGuard (DNS)
-  participant C as Caddy :443
-  participant A as Authelia
-  participant S as Service
-  B->>D: app.example.com?
-  D-->>B: 10.0.10.10
-  B->>C: HTTPS (Let's Encrypt, DNS-01)
-  alt admin site
-    C->>A: forward_auth
-    A-->>C: 302 to login / 403 / 200 + Remote-User
-  end
-  C->>S: reverse_proxy
-  S-->>B: response
-```
+![How a request travels](diagrams/request.svg)
 
 - **One entry point**: Caddy terminates TLS for every site.
 - **SSO**: Authelia in front of every admin interface (default deny, admins only), and as OIDC provider
@@ -111,14 +70,7 @@ sequenceDiagram
 
 ### Backups (3-2-1)
 
-```mermaid
-flowchart LR
-  A[App config and state<br/>bind mounts, volumes] -- "nightly tar<br/>(SQLite via backup API)" --> P[(Backup folder<br/>on the data disks)]
-  DB[(App databases)] -- "nightly dumps" --> P
-  P -- "restic, encrypted" --> B2[(Backblaze B2)]
-  P -- "restic over SFTP" --> PI[(Raspberry Pi,<br/>separate disk)]
-  B2 & PI -. "each run pings" .-> HC[healthchecks.io]
-```
+![Backups](diagrams/backups.svg)
 
 - Config and state are archived every night; databases are dumped, never copied live (a live SQLite copy once
   broke both restic runs). The archives are owner-only, because they contain keys and `.env` files.
@@ -130,18 +82,7 @@ flowchart LR
 
 ### Monitoring and alerting
 
-```mermaid
-flowchart LR
-  K[Uptime Kuma<br/>~50 monitors, 5 groups] -- "group down/up" --> A[ntfy: alerts]
-  BZ[Beszel<br/>hardware, both hosts] --> A
-  S[Scripts<br/>backups, jobs] -- failures --> A
-  S -- summaries --> I[ntfy: info]
-  RT[Router scripts] -- "security events" --> A
-  HB[alerting-heartbeat.sh<br/>every 5 min] -- "only if ntfy healthy<br/>and Kuma fresh" --> HC[healthchecks.io]
-  BK[Backup jobs] --> HC
-  HC -- email --> PH[Phone]
-  A & I --> PH
-```
+![Monitoring and alerting](diagrams/monitoring.svg)
 
 - **Two topics only**: `alerts` (act on it) and `info` (summaries, low priority). Nightly backups send one
   digest instead of one message each.

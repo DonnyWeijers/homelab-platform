@@ -1,0 +1,18 @@
+...@_style
+direction: right
+
+sources: Every night {
+  state: App config and state\nbind mounts, volumes
+  db: App databases
+}
+local: Backup folder\non the data disks {class: store}
+offsite: restic, encrypted {
+  b2: Backblaze B2 {class: [store; ext]}
+  pi: Raspberry Pi\nseparate disk {class: store}
+}
+hc: healthchecks.io\neach run pings {class: ext}
+
+sources.state -> local: tar, SQLite via backup API
+sources.db -> local: dumps
+local -> offsite
+offsite -> hc {class: opt}
