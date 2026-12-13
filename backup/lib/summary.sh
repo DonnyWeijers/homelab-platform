@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared by every restic-offsite-backup.sh run (one per target).
 # Turns restic's (0.18) text output into a readable ntfy message. Sourced, not
 # executed. Parsing matches restic's plain-text summary lines, e.g.:

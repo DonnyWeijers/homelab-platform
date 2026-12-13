@@ -17,7 +17,7 @@
 set -euo pipefail
 
 ENV_FILE="${ENV_FILE:?set ENV_FILE}"
-KEEP_OPTIONS=(--keep-hourly 4 --keep-daily 3 --keep-weekly 1 --keep-monthly 1 --keep-yearly 3)
+KEEP_OPTIONS=(--keep-daily 14 --keep-weekly 8 --keep-monthly 24 --keep-yearly 5)
 # A hung backup is stopped after this and reported as a timeout (one once took 3h20m instead of ~1h,
 # and its lock blocked the next run)
 BACKUP_TIMEOUT="${BACKUP_TIMEOUT:-6h}"
