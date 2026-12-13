@@ -1,8 +1,9 @@
 # Homelab platform
 
-How I run about 30 self-hosted services on one bare-metal server at home, run like a small production
+How I run about 30 self-hosted services on one bare-metal server at home, with the habits of a small production
 platform: everything as code in git, pinned and reviewed updates, one TLS entry point with SSO, a segmented network
 without port forwards, 3-2-1 backups that report on themselves, and monitoring whose own alert path is monitored.
+What is not there yet is listed under [Open work](#open-work).
 
 This repo holds the design and a cleaned-up selection of the scripts. Addresses and names are examples; the live
 configuration (compose files, proxy and identity config, network policy) stays private.
@@ -47,8 +48,8 @@ flowchart LR
 
 - Intel Core i5-13500 (iGPU passed into containers for hardware video transcoding, load-tested at 4 parallel
   1080p streams at 6.8× real time), 32 GB RAM, NVMe system disk, separate data disks.
-- Debian 13, Docker with Compose, ~30 stacks / ~55 containers, each stack in its own folder.
-- Local LLMs with Ollama and Open WebUI next to cloud models through OpenRouter.
+- Debian 13, Docker with Compose, ~30 stacks / ~65 containers, each stack in its own folder.
+- LLM features (subtitle translation, recommendations) use cloud models through OpenRouter.
 - Power-tuned: the whole network cupboard (server, router, switch) averages about 45 W.
 
 ### Network
@@ -65,13 +66,17 @@ inbound traffic.
 | mgmt | router, switch, AP | controller ports only |
 
 - **Split-horizon DNS**: internal hostnames resolve only through the local resolver (AdGuard Home on the LAN and
-  over Tailscale split DNS), with the router as an ad-blocking fallback. There are no public DNS records for
-  internal services; certificates come from Let's Encrypt through the DNS-01 challenge.
+  over Tailscale split DNS), with the router as an ad-blocking fallback. Internal services have no public DNS
+  records; certificates come from Let's Encrypt through the DNS-01 challenge.
 - **Discovery across VLANs** (home automation ↔ speakers, lights) through the router's mDNS repeater instead of
   flattening the network.
-- **Remote access only through Tailscale**: the server is a subnet router. Access control lists per group: admins
+- **Remote access through Tailscale**: the server is a subnet router. Access control lists per group: admins
   reach everything; other household members reach only HTTPS on the reverse proxy and DNS, so anything they use
   must be a proper HTTPS site, never a raw port.
+- **One exception, on purpose**: a small cloud VPS serves the media player and a few small sites to a short
+  allow-list of IP addresses, for relatives who can't run Tailscale. Only those names point anywhere in public
+  DNS. The VPS reaches the server over Tailscale on two ports and nothing else. When an address outside the list
+  gets through, a watcher resets its firewall, and powers it off on a repeat. Still nothing is forwarded at home.
 
 ### How a request travels
 
@@ -94,11 +99,11 @@ sequenceDiagram
 ```
 
 - **One entry point**: Caddy terminates TLS for every site.
-- **SSO**: Authelia in front of every admin interface (default deny, admins only), and as OIDC provider
-  for apps that support it. Apps used by the household keep their own login, because mobile, WebDAV and sync
-  clients can't follow a login redirect.
-- **Least privilege for containers**: dashboards and monitoring never get the Docker socket; they use a read-only
-  Docker API proxy.
+- **SSO**: Authelia in front of every admin interface that has no login of its own (default deny, admins only),
+  and as OIDC provider for apps that support it. Apps used by the household keep their own login, because mobile,
+  WebDAV and sync clients can't follow a login redirect.
+- **Least privilege for containers**: the dashboard and the monitoring use a read-only Docker API proxy instead
+  of the Docker socket.
 
 ### Configuration as code
 
@@ -123,7 +128,7 @@ flowchart LR
 - Config and state are archived every night; databases are dumped, never copied live (a live SQLite copy once
   broke both restic runs). The archives are owner-only, because they contain keys and `.env` files.
 - restic encrypts and deduplicates to two targets, Backblaze B2 offsite and a Raspberry Pi with its own disk, with
-  retention (4 hourly, 3 daily, 1 weekly, 1 monthly, 3 yearly) and a `restic check` after every run.
+  retention (14 daily, 8 weekly, 24 monthly, 5 yearly) and a `restic check` after every run.
 - `backup/restic-offsite-backup.sh` refuses to run on an empty or wrong volume (mount, canary file, file count),
   stops a hung run cleanly with a timeout, and reports the step that failed.
 - Media that can be recreated is excluded on purpose; personal data and synced folders are included.
@@ -165,6 +170,15 @@ flowchart LR
 | Never copy a live SQLite file | Torn copies, and archive errors that broke the offsite runs |
 | Two notification topics plus email from outside | Phone-first, no alert storms, and a path that works when the server is down |
 | One AI provider gateway, one API key with a cap per app | Exact cost per call, and one runaway job can't stop another app |
+
+## Open work
+
+- A timed restore drill. The backups verify themselves, but a full restore has not been rehearsed yet.
+- The second backup copy sits in the same room as the server; it moves to another address.
+- Backups the server itself can't delete (append-only targets).
+- Host OS updates are still applied by hand.
+- Service ports are also reachable directly from the trusted VLAN; they move behind the proxy.
+- A move to k3s with GitOps is planned; nothing above depends on it.
 
 ## License
 

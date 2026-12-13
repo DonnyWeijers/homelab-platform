@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 # Apps migrate themselves between versions. Low risk.
 SAFE=(
   homepage ntfy uptime-kuma beszel beszel_agent
-  stirling-pdf portainer ollama languagetool vikunja
+  stirling-pdf portainer languagetool vikunja
 )
 
 # Read the release notes first (Renovate labels these PRs `manual`), then apply by name:
