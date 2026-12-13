@@ -1,0 +1,19 @@
+...@_style
+shape: sequence-diagram
+
+b: Browser / app
+d: AdGuard (DNS)
+c: Caddy :443
+a: Authelia
+s: Service
+
+b -> d: app.example.com?
+d -> b: 10.0.10.10
+b -> c: HTTPS, Let's Encrypt via DNS-01
+admin site: {
+  shape: edge-group
+  c -> a: forward_auth
+  a -> c: 302 to login, 403, or 200 + user
+}
+c -> s: reverse_proxy
+s -> b: response

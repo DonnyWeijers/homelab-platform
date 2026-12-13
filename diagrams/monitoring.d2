@@ -1,0 +1,27 @@
+...@_style
+direction: right
+
+watch: Who watches {
+  kuma: Uptime Kuma\nabout 50 monitors, 5 groups
+  beszel: Beszel\nhardware, both hosts
+  scripts: Scripts\nbackups, jobs
+  router: Router scripts\nsecurity events
+  heartbeat: Heartbeat, every 5 min\nonly if ntfy is healthy\nand Kuma is fresh
+  jobs: Backup jobs
+}
+
+alerts: ntfy alerts\nact on it
+info: ntfy info\nsummaries
+hc: healthchecks.io {class: ext}
+phone: Phone
+
+watch.kuma -> alerts: group down / up
+watch.beszel -> alerts
+watch.scripts -> alerts: failures
+watch.router -> alerts
+watch.scripts -> info
+watch.heartbeat -> hc
+watch.jobs -> hc
+hc -> phone: email
+alerts -> phone
+info -> phone
