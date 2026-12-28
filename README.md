@@ -28,7 +28,7 @@ flowchart LR
   end
   subgraph Home
     RT[MikroTik router<br/>firewall, VLANs, DHCP]
-    SRV[Server<br/>Debian, Docker<br/>~30 stacks]
+    SRV[Server<br/>Debian, Docker<br/>~35 stacks]
     PI[Raspberry Pi<br/>second restic target]
     SW[Switch + Wi-Fi AP<br/>3 SSIDs]
   end
@@ -48,7 +48,7 @@ flowchart LR
 
 - Intel Core i5-13500 (iGPU passed into containers for hardware video transcoding, load-tested at 4 parallel
   1080p streams at 6.8× real time), 32 GB RAM, NVMe system disk, separate data disks.
-- Debian 13, Docker with Compose, ~30 stacks / ~65 containers, each stack in its own folder.
+- Debian 13, Docker with Compose, ~35 stacks / ~70 containers, each stack in its own folder.
 - LLM features (subtitle translation, recommendations) use cloud models through OpenRouter.
 - Power-tuned: the whole network cupboard (server, router, switch) averages about 45 W.
 
@@ -135,24 +135,26 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  K[Uptime Kuma<br/>~50 monitors, 5 groups] -- "group down/up" --> A[ntfy: alerts]
-  BZ[Beszel<br/>hardware, both hosts] --> A
-  S[Scripts<br/>backups, jobs] -- failures --> A
-  S -- summaries --> I[ntfy: info]
-  RT[Router scripts] -- "security events" --> A
-  HB[alerting-heartbeat.sh<br/>every 5 min] -- "only if ntfy healthy<br/>and Kuma fresh" --> HC[healthchecks.io]
-  BK[Backup jobs] --> HC
-  HC -- email --> PH[Phone]
-  A & I --> PH
+  K[Uptime Kuma<br/>~60 monitors, 7 groups] -- "group down/up" --> P[Pushover]
+  BZ[Beszel<br/>hardware, every host] --> P
+  J[Scheduled jobs<br/>backups and the rest] -- "a backup failed" --> P
+  RT[Router scripts] -- "security events" --> P
+  J -- results --> G[(Grafana)]
+  J -- "failed or late" --> N[Needs attention<br/>on the dashboard]
+  HB[alerting-heartbeat.sh] -- "only if ntfy healthy<br/>and Kuma fresh" --> HC[healthchecks.io]
+  HC -- "alarm, email" --> PH[Phone]
+  P --> PH
 ```
 
-- **Two topics only**: `alerts` (act on it) and `info` (summaries, low priority). Nightly backups send one
-  digest instead of one message each.
-- **Alerts per group, not per monitor**: a host-wide hiccup sends at most 5 notifications instead of ~50.
+- **A push only when a person must act**: a service, a backup, hardware or the router. Routine results go to Grafana
+  and never to the phone. ntfy, the earlier channel, runs next to Pushover until the switch is complete.
+- **Alerts per group, not per monitor**: a host-wide hiccup sends one push per group instead of one per monitor.
+- **Every scheduled job is watched**: a wrapper records the exit code. A failed backup sends one push; any other job that
+  failed or did not run shows up in the "needs attention" list.
 - **The alert path is monitored from outside**: healthchecks.io only gets its heartbeat while ntfy is healthy and
-  Uptime Kuma checked something in the last 5 minutes, and emails when it stops. That keeps working when the
-  server, the router or the internet connection is down.
-- A "needs attention" list on the dashboard aggregates everything that is wrong right now, and disappears when
+  Uptime Kuma checked something in the last 5 minutes. When it stops, an alarm and an email go out. That keeps working
+  when the server, the router or the internet connection is down.
+- The "needs attention" list on the dashboard aggregates everything that is wrong right now, and disappears when
   nothing is.
 
 ## Design decisions
@@ -166,7 +168,7 @@ flowchart LR
 | Every image pinned, Renovate PRs, no auto-merge | An unattended major update once broke logins across two apps |
 | Config backups as archives first, then restic | One encrypted offsite pipeline for everything |
 | Never copy a live SQLite file | Torn copies, and archive errors that broke the offsite runs |
-| Two notification topics plus email from outside | Phone-first, no alert storms, and a path that works when the server is down |
+| A push only when someone must act, plus an alarm from outside | No alert storms, and a path that works when the server is down |
 | One AI provider gateway, one API key with a cap per app | Exact cost per call, and one runaway job can't stop another app |
 
 ## Open work
