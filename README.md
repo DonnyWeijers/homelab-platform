@@ -73,10 +73,8 @@ inbound traffic.
 - **Remote access through Tailscale**: the server is a subnet router. Access control lists per group: admins
   reach everything; other household members reach only HTTPS on the reverse proxy and DNS, so anything they use
   must be a proper HTTPS site, never a raw port.
-- **One exception, on purpose**: a small cloud VPS serves the media player and a few small sites to a short
-  allow-list of IP addresses, for relatives who can't run Tailscale. Only those names point anywhere in public
-  DNS. The VPS reaches the server over Tailscale on two ports and nothing else. When an address outside the list
-  gets through, a watcher resets its firewall, and powers it off on a repeat. Still nothing is forwarded at home.
+- **One exception**: a small cloud VPS serves a few sites to an allow-list, for relatives who can't run Tailscale.
+  Nothing is forwarded at home.
 
 ### How a request travels
 
@@ -174,10 +172,6 @@ flowchart LR
 ## Open work
 
 - A timed restore drill. The backups verify themselves, but a full restore has not been rehearsed yet.
-- The second backup copy sits in the same room as the server; it moves to another address.
-- Backups the server itself can't delete (append-only targets).
-- Host OS updates are still applied by hand.
-- Service ports are also reachable directly from the trusted VLAN; they move behind the proxy.
 - A move to k3s with GitOps is planned; nothing above depends on it.
 
 ## License
