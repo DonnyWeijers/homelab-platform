@@ -1,0 +1,26 @@
+...@_style
+direction: right
+
+watch: Who watches {
+  kuma: Uptime Kuma\nabout 60 monitors, 7 groups
+  beszel: Beszel\nhardware, every host
+  router: Router scripts\nsecurity events
+  jobs: Scheduled jobs\nbackups and the rest
+  heartbeat: Heartbeat\nonly if ntfy is healthy\nand Kuma is fresh
+}
+
+pushover: Pushover\na person must act
+grafana: Grafana\nresults {class: store}
+attention: Needs attention\non the dashboard
+hc: healthchecks.io {class: ext}
+phone: Phone
+
+watch.kuma -> pushover: group down / up
+watch.beszel -> pushover
+watch.router -> pushover
+watch.jobs -> pushover: a backup failed
+watch.jobs -> grafana: results
+watch.jobs -> attention: failed or late
+watch.heartbeat -> hc
+pushover -> phone
+hc -> phone: alarm, email
