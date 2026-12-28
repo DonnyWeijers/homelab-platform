@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared by the nightly backup scripts. Sourced, not executed.
 # Each script records one result line here instead of sending its own success push;
 # nightly-backup-digest.sh (after the last one) turns them into one ntfy `info` message.
