@@ -2,26 +2,25 @@
 direction: right
 
 watch: Who watches {
-  kuma: Uptime Kuma\nabout 50 monitors, 5 groups
-  beszel: Beszel\nhardware, both hosts
-  scripts: Scripts\nbackups, jobs
+  kuma: Uptime Kuma\nabout 60 monitors, 7 groups
+  beszel: Beszel\nhardware, every host
   router: Router scripts\nsecurity events
-  heartbeat: Heartbeat, every 5 min\nonly if ntfy is healthy\nand Kuma is fresh
-  jobs: Backup jobs
+  jobs: Scheduled jobs\nbackups and the rest
+  heartbeat: Heartbeat\nonly if ntfy is healthy\nand Kuma is fresh
 }
 
-alerts: ntfy alerts\nact on it
-info: ntfy info\nsummaries
+pushover: Pushover\na person must act
+grafana: Grafana\nresults {class: store}
+attention: Needs attention\non the dashboard
 hc: healthchecks.io {class: ext}
 phone: Phone
 
-watch.kuma -> alerts: group down / up
-watch.beszel -> alerts
-watch.scripts -> alerts: failures
-watch.router -> alerts
-watch.scripts -> info
+watch.kuma -> pushover: group down / up
+watch.beszel -> pushover
+watch.router -> pushover
+watch.jobs -> pushover: a backup failed
+watch.jobs -> grafana: results
+watch.jobs -> attention: failed or late
 watch.heartbeat -> hc
-watch.jobs -> hc
-hc -> phone: email
-alerts -> phone
-info -> phone
+pushover -> phone
+hc -> phone: alarm, email
