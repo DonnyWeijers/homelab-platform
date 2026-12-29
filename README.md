@@ -1,6 +1,6 @@
 # Homelab platform
 
-How I run about 30 self-hosted services on one bare-metal server at home, with the habits of a small production
+How I run about 35 Docker stacks on one bare-metal server at home, with the habits of a small production
 platform: everything as code in git, pinned and reviewed updates, one TLS entry point with SSO, a segmented network
 without port forwards, 3-2-1 backups that report on themselves, and monitoring whose own alert path is monitored.
 What is not there yet is listed under [Open work](#open-work).
