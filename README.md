@@ -24,7 +24,7 @@ DRY=1 backup/nightly-backup-digest.sh                         # print the messag
 ```
 
 The header of each script lists its settings. These versions send to [ntfy](https://ntfy.sh), and the heartbeat checks that ntfy is healthy. My live
-ones moved to Pushover and Grafana in December 2026. The monitoring diagram still shows the ntfy check.
+ones moved to Pushover and Grafana in December 2026. The monitoring diagram shows the live setup.
 
 ## Architecture
 
